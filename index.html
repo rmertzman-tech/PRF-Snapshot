@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRF Coherence Snapshot (Classroom Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .question-group {
+            margin-bottom: 1.5rem;
+        }
+        .question-group p {
+            font-weight: 500;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+        }
+        .likert-scale {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.5rem;
+        }
+        .likert-scale label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: #475569;
+            text-align: center;
+        }
+        .likert-scale input {
+            margin-bottom: 0.25rem;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #output-panel, #output-panel * {
+                visibility: visible;
+            }
+            #output-panel {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+
+    <div id="app" class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <header class="text-center mb-8 no-print">
+            <h1 class="text-4xl md:text-5xl font-bold">PRF Coherence Snapshot</h1>
+            <p class="text-lg text-gray-600 mt-2">A Guided Tool for Ethical and Personal Reflection</p>
+        </header>
+        
+        <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-800 p-4 rounded-md mb-8 no-print" role="alert">
+            <p class="font-bold">For Educational Use</p>
+            <p>This tool is designed to help you reflect on your own ethical framework as a learning exercise. The analysis is a starting point for self-awareness and class discussion, not a definitive judgment.</p>
+        </div>
+        
+        <div class="flex justify-center space-x-4 mb-8 no-print">
+            <button id="load-socrates-btn" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">Load Socrates Example</button>
+            <button id="load-tubman-btn" class="bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">Load Harriet Tubman Example</button>
+        </div>
+
+        <main class="space-y-8">
+            
+            <div id="input-form" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg space-y-8">
+                <h2 class="text-2xl font-bold text-center">Personal Coherence Assessment</h2>
+                <p class="text-center text-gray-600">Please respond to the following statements based on how you generally feel in your life right now.</p>
+                
+                <!-- Beliefs (B) -->
+                <fieldset class="border-t-2 border-gray-200 pt-6">
+                    <legend class="text-xl font-semibold text-gray-800">Part 1: Your Core Beliefs</legend>
+                    <div class="mt-4 space-y-6">
+                        <div class="question-group" id="q-b1"><p>1. "The world is a benevolent place; people are generally good-hearted."</p><div class="likert-scale"><label>1<br/>Disagree<input type="radio" name="b1" value="1" required></label><label>2<input type="radio" name="b1" value="2"></label><label>3<br/>Neutral<input type="radio" name="b1" value="3"></label><label>4<input type="radio" name="b1" value="4"></label><label>5<br/>Agree<input type="radio" name="b1" value="5"></label></div></div>
+                        <div class="question-group" id="q-b2"><p>2. "I am a worthy person, deserving of good things in my life."</p><div class="likert-scale"><label>1<br/>Disagree<input type="radio" name="b2" value="1" required></label><label>2<input type="radio" name="b2" value="2"></label><label>3<br/>Neutral<input type="radio" name="b2" value="3"></label><label>4<input type="radio" name="b2" value="4"></label><label>5<br/>Agree<input type="radio" name="b2" value="5"></label></div></div>
+                        <div class="question-group" id="q-b3"><p>3. "Events in my life are largely outside of my personal control."</p><div class="likert-scale"><label>1<br/>Agree<input type="radio" name="b3" value="1" required></label><label>2<input type="radio" name="b3" value="2"></label><label>3<br/>Neutral<input type="radio" name="b3" value="3"></label><label>4<input type="radio" name="b3" value="4"></label><label>5<br/>Disagree<input type="radio" name="b3" value="5"></label></div></div>
+                    </div>
+                </fieldset>
+
+                <!-- Rules (R) -->
+                <fieldset class="border-t-2 border-gray-200 pt-6">
+                    <legend class="text-xl font-semibold text-gray-800">Part 2: Your Operating Rules</legend>
+                    <div class="mt-4 space-y-6">
+                        <div class="question-group" id="q-r1"><p>1. "To be a valuable person, I must be outstanding at everything I do."</p><div class="likert-scale"><label>1<br/>Agree<input type="radio" name="r1" value="1" required></label><label>2<input type="radio" name="r1" value="2"></label><label>3<br/>Neutral<input type="radio" name="r1" value="3"></label><label>4<input type="radio" name="r1" value="4"></label><label>5<br/>Disagree<input type="radio" name="r1" value="5"></label></div></div>
+                        <div class="question-group" id="q-r2"><p>2. "It is essential that everyone I care about approves of me."</p><div class="likert-scale"><label>1<br/>Agree<input type="radio" name="r2" value="1" required></label><label>2<input type="radio" name="r2" value="2"></label><label>3<br/>Neutral<input type="radio" name="r2" value="3"></label><label>4<input type="radio" name="r2" value="4"></label><label>5<br/>Disagree<input type="radio" name="r2" value="5"></label></div></div>
+                        <div class="question-group" id="q-r3"><p>3. "To be safe and secure, I should keep my feelings to myself."</p><div class="likert-scale"><label>1<br/>Agree<input type="radio" name="r3" value="1" required></label><label>2<input type="radio" name="r3" value="2"></label><label>3<br/>Neutral<input type="radio" name="r3" value="3"></label><label>4<input type="radio" name="r3" value="4"></label><label>5<br/>Disagree<input type="radio" name="r3" value="5"></label></div></div>
+                    </div>
+                </fieldset>
+
+                <!-- Authenticity (A+) -->
+                <fieldset class="border-t-2 border-gray-200 pt-6">
+                    <legend class="text-xl font-semibold text-gray-800">Part 3: Your Authentic Self</legend>
+                     <div class="mt-4 space-y-6">
+                        <div class="question-group" id="q-a1"><p>1. "I feel out of touch with my 'true self'."</p><div class="likert-scale"><label>1<br/>Agree<input type="radio" name="a1" value="1" required></label><label>2<input type="radio" name="a1" value="2"></label><label>3<br/>Neutral<input type="radio" name="a1" value="3"></label><label>4<input type="radio" name="a1" value="4"></label><label>5<br/>Disagree<input type="radio" name="a1" value="5"></label></div></div>
+                        <div class="question-group" id="q-a2"><p>2. "I live my life in accordance with my personal values and beliefs."</p><div class="likert-scale"><label>1<br/>Disagree<input type="radio" name="a2" value="1" required></label><label>2<input type="radio" name="a2" value="2"></label><label>3<br/>Neutral<input type="radio" name="a2" value="3"></label><label>4<input type="radio" name="a2" value="4"></label><label>5<br/>Agree<input type="radio" name="a2" value="5"></label></div></div>
+                        <div class="question-group" id="q-a3"><p>3. "I often change my behavior to fit in and be liked by others."</p><div class="likert-scale"><label>1<br/>Agree<input type="radio" name="a3" value="1" required></label><label>2<input type="radio" name="a3" value="2"></label><label>3<br/>Neutral<input type="radio" name="a3" value="3"></label><label>4<input type="radio" name="a3" value="4"></label><label>5<br/>Disagree<input type="radio" name="a3" value="5"></label></div></div>
+                    </div>
+                </fieldset>
+
+                <!-- Assembly History -->
+                <fieldset class="border-t-2 border-gray-200 pt-6">
+                    <legend class="text-xl font-semibold text-gray-800">Part 4: Your Assembly History</legend>
+                    <div class="mt-4 space-y-4">
+                        <div class="input-group"><label for="ah-event">Describe one key past event that significantly shaped your current values or rules.</label><textarea id="ah-event" rows="2" class="w-full p-2 border border-gray-300 rounded-lg"></textarea></div>
+                        <div class="input-group"><label for="ah-success">Think of a past success. What did that experience teach you about who you are?</label><textarea id="ah-success" rows="2" class="w-full p-2 border border-gray-300 rounded-lg"></textarea></div>
+                        <div class="input-group"><label for="ah-challenge">Think of a past challenge or failure. How does that experience still influence your behavior today?</label><textarea id="ah-challenge" rows="2" class="w-full p-2 border border-gray-300 rounded-lg"></textarea></div>
+                    </div>
+                </fieldset>
+
+                <!-- FOP -->
+                <fieldset class="border-t-2 border-gray-200 pt-6">
+                    <legend class="text-xl font-semibold text-gray-800">Part 5: Your Future Self</legend>
+                    <div class="mt-4 space-y-4">
+                        <div class="input-group"><label for="fop-hoped">Describe a "hoped-for" future self you think about often:</label><textarea id="fop-hoped" rows="2" class="w-full p-2 border border-gray-300 rounded-lg"></textarea></div>
+                        <div class="input-group"><label for="fop-feared">Describe a "feared" future self you try to avoid becoming:</label><textarea id="fop-feared" rows="2" class="w-full p-2 border border-gray-300 rounded-lg"></textarea></div>
+                        <div class="input-group"><label for="fop-action">What is one specific, concrete action you could take this week to move closer to your "hoped-for" self?</label><textarea id="fop-action" rows="2" class="w-full p-2 border border-gray-300 rounded-lg"></textarea></div>
+                    </div>
+                </fieldset>
+
+                <button id="analyze-btn" class="w-full bg-indigo-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-indigo-700 transition-colors">Generate My Profile</button>
+            </div>
+
+            <!-- Output Panel -->
+            <div id="output-panel" class="bg-white p-6 md:p-8 rounded-2xl shadow-lg space-y-6 hidden">
+                <h2 class="text-3xl font-bold text-center">Your Coherence Profile</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="w-full max-w-sm mx-auto">
+                        <canvas id="coherence-chart"></canvas>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2">Interpretation</h3>
+                        <p id="interpretation" class="text-gray-700"></p>
+                    </div>
+                </div>
+                <div class="border-t-2 border-gray-200 pt-6">
+                    <h3 class="text-xl font-semibold mb-2">Points for Reflection</h3>
+                    <ul id="reflection-points" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                </div>
+                <button id="print-btn" class="w-full bg-gray-200 text-gray-800 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors no-print">Print My Profile</button>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const outputPanel = document.getElementById('output-panel');
+            const printBtn = document.getElementById('print-btn');
+            const loadSocratesBtn = document.getElementById('load-socrates-btn');
+            const loadTubmanBtn = document.getElementById('load-tubman-btn');
+            let coherenceChart = null;
+
+            const exampleProfiles = {
+                socrates: {
+                    b1: 3, b2: 4, b3: 5,
+                    r1: 5, r2: 5, r3: 5,
+                    a1: 5, a2: 5, a3: 5,
+                    'ah-event': "Living in democratic Athens, a society with strong traditional beliefs, which drove me to question authority and assumed truths.",
+                    'ah-success': "Engaging others in philosophical dialogue taught me that true wisdom begins with admitting what you do not know.",
+                    'ah-challenge': "Being accused of corrupting the youth and facing trial. It reinforced my commitment to my principles, even over life itself.",
+                    'fop-hoped': "A seeker of truth, a virtuous citizen, and a 'gadfly' who awakens the state to its duties.",
+                    'fop-feared': "An unexamined man, someone who lives in ignorance or betrays his own conscience.",
+                    'fop-action': "I will go to the agora tomorrow to continue questioning my own and others' beliefs."
+                },
+                tubman: {
+                    b1: 4, b2: 5, b3: 4,
+                    r1: 5, r2: 4, r3: 4,
+                    a1: 5, a2: 5, a3: 5,
+                    'ah-event': "My own escape from slavery in 1849, which proved that freedom was possible and solidified my divine mission to free others.",
+                    'ah-success': "Never losing a single person on the Underground Railroad. This taught me that with faith, courage, and careful planning, the impossible is achievable.",
+                    'ah-challenge': "Suffering a severe head injury as a child at the hands of an overseer. This experience of brutality fueled my lifelong fight against the injustice of slavery.",
+                    'fop-hoped': "A 'Moses' for my people, a liberator, and a servant of God's justice who creates a world where all are free.",
+                    'fop-feared': "A person who accepts bondage for themself or others; a person who loses faith or courage in the face of oppression.",
+                    'fop-action': "I will plan the next rescue mission, securing the routes and contacts needed to bring more people to freedom."
+                }
+            };
+
+            const loadProfile = (profile) => {
+                Object.keys(profile).forEach(key => {
+                    const value = profile[key];
+                    const radioEl = document.querySelector(`input[name="${key}"][value="${value}"]`);
+                    const textareaEl = document.getElementById(key);
+                    if (radioEl) {
+                        radioEl.checked = true;
+                    }
+                    if (textareaEl) {
+                        textareaEl.value = value;
+                    }
+                });
+                analyzeBtn.click();
+            };
+
+            loadSocratesBtn.addEventListener('click', () => loadProfile(exampleProfiles.socrates));
+            loadTubmanBtn.addEventListener('click', () => loadProfile(exampleProfiles.tubman));
+            printBtn.addEventListener('click', () => window.print());
+
+            const getInputs = () => {
+                const data = {};
+                const formElements = document.querySelectorAll('.question-group, .input-group');
+                formElements.forEach(el => {
+                    const radio = el.querySelector('input[type="radio"]:checked');
+                    const textarea = el.querySelector('textarea');
+                    if (radio) {
+                        data[radio.name] = parseInt(radio.value);
+                    }
+                    if (textarea) {
+                        data[textarea.id] = textarea.value;
+                    }
+                });
+                return data;
+            };
+
+            const analyzeProfile = (inputs) => {
+                const beliefsScore = Math.round(((inputs.b1 + inputs.b2 + inputs.b3) / 15) * 100);
+                const rulesScore = Math.round(((inputs.r1 + inputs.r2 + inputs.r3) / 15) * 100);
+                const authenticityScore = Math.round(((inputs.a1 + inputs.a2 + inputs.a3) / 15) * 100);
+                
+                let assemblyHistoryScore = 40;
+                const integrationWords = /learned|grew|realized|overcame|understood|shaped me|reinforced|taught me/i.test(inputs['ah-event'] + inputs['ah-challenge'] + inputs['ah-success']);
+                const fragmentationWords = /stuck|never|always|blame|ruined/i.test(inputs['ah-challenge']);
+                if (integrationWords) assemblyHistoryScore += 40;
+                if (!fragmentationWords) assemblyHistoryScore += 20;
+
+                let fopScore = 40;
+                const positiveFOP = /growth|connection|calm|balanced|kind|contribute|truth|justice|freedom/i.test(inputs['fop-hoped']);
+                const negativeFOP = /failure|alone|stagnant|unliked|rejected|bondage|ignorance/i.test(inputs['fop-feared']);
+                const actionOriented = /will|start|practice|talk to|schedule|commit|plan|go to/i.test(inputs['fop-action']);
+                if (positiveFOP) fopScore += 20;
+                if (!negativeFOP) fopScore += 20;
+                if (actionOriented) fopScore += 20;
+                
+                const overallScore = Math.round((beliefsScore + rulesScore + authenticityScore + assemblyHistoryScore + fopScore) / 5);
+
+                let interpretation = `Your overall coherence score of **${overallScore}%** suggests a `;
+                if (overallScore > 80) interpretation += "high degree of internal alignment. ";
+                else if (overallScore > 60) interpretation += "moderate degree of internal alignment, with some areas of tension. ";
+                else interpretation += "significant level of internal conflict that could be a valuable area for reflection. ";
+                
+                interpretation += `This profile provides a snapshot of how your past experiences, present beliefs, and future aspirations are currently integrated.`;
+
+                const points = [];
+                if (rulesScore < 60) {
+                    points.push("Your **Operating Rules** seem to be a major source of tension. Do these rules still serve you, or are they outdated patterns from your past?");
+                }
+                if (assemblyHistoryScore < 70 && rulesScore < 70) {
+                    points.push("There may be a strong link between your **Assembly History** and your current **Rules**. Reflect on how the past challenges you described might have created the rigid 'should' or 'must' statements you operate by today.");
+                }
+                if (authenticityScore < 60) {
+                     points.push("Your answers suggest a disconnect from your 'true self', possibly due to prioritizing external approval. What are your core personal values, and how could you express one of them more fully this week?");
+                }
+                if (rulesScore < 70 && fopScore > 70) {
+                    points.push("A key conflict exists between your positive aspirations (**Future Self**) and your daily **Rules**. What new, flexible rule could you adopt that directly supports the 'hoped-for' self you described?");
+                }
+                 if (points.length === 0 && overallScore < 100) {
+                    points.push("Your profile shows strong alignment. A potential area for reflection is to consider which of your operating rules is most responsible for this high degree of coherence.");
+                 } else if (points.length === 0) {
+                    points.push("Your profile shows exceptional alignment across all areas. This indicates a powerful integration of your past, present, and future self.");
+                 }
+
+                return {
+                    scores: { beliefsScore, rulesScore, authenticityScore, assemblyHistoryScore, fopScore },
+                    overallScore,
+                    interpretation,
+                    points
+                };
+            };
+
+            const displayProfile = (analysis) => {
+                document.getElementById('interpretation').innerHTML = analysis.interpretation.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+                const pointsList = document.getElementById('reflection-points');
+                pointsList.innerHTML = '';
+                analysis.points.forEach(text => {
+                    const li = document.createElement('li');
+                    li.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    pointsList.appendChild(li);
+                });
+
+                const ctx = document.getElementById('coherence-chart').getContext('2d');
+                const chartData = {
+                    labels: ['Beliefs', 'Rules', 'Authenticity', 'Assembly History', 'Future Self (FOP)'],
+                    datasets: [{
+                        label: 'Coherence Score',
+                        data: [
+                            analysis.scores.beliefsScore, 
+                            analysis.scores.rulesScore, 
+                            analysis.scores.authenticityScore, 
+                            analysis.scores.assemblyHistoryScore,
+                            analysis.scores.fopScore
+                        ],
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(79, 70, 229, 1)'
+                    }]
+                };
+
+                if (coherenceChart) {
+                    coherenceChart.destroy();
+                }
+
+                coherenceChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: chartData,
+                    options: {
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100,
+                                angleLines: { color: '#d1d5db' },
+                                grid: { color: '#e5e7eb' },
+                                pointLabels: { font: { size: 14 }, color: '#374151' },
+                                ticks: {
+                                    backdropColor: 'rgba(255, 255, 255, 0.75)',
+                                    color: '#4b5563'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            };
+
+            analyzeBtn.addEventListener('click', () => {
+                const inputs = getInputs();
+                const allRequiredInputs = document.querySelectorAll('input[type="radio"]');
+                const allTextareas = document.querySelectorAll('textarea');
+                
+                const radioGroups = {};
+                allRequiredInputs.forEach(radio => {
+                    if (!radioGroups[radio.name]) radioGroups[radio.name] = false;
+                    if (radio.checked) radioGroups[radio.name] = true;
+                });
+
+                const allRadiosAnswered = Object.values(radioGroups).every(val => val === true);
+                const allTextareasAnswered = Array.from(allTextareas).every(ta => ta.value.trim() !== '');
+
+                if (!allRadiosAnswered || !allTextareasAnswered) {
+                    alert("Please answer all questions to generate your profile.");
+                    return;
+                }
+                
+                const analysis = analyzeProfile(inputs);
+                displayProfile(analysis);
+                outputPanel.classList.remove('hidden');
+                outputPanel.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
